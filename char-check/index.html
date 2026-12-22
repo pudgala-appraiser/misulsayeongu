@@ -183,6 +183,7 @@ footer a{color:inherit}
         <li>반각 낫표 ｢ ｣, 세로쓰기용 낫표 ﹁ ﹂ ﹃ ﹄ → 「 」 『 』</li>
         <li>꺾쇠: 짝이 맞는 &lt; &gt;, ＜ ＞, 〈 〉(U+2329), ⟨ ⟩, ︿ ﹀ → 〈 〉(U+3008·3009). 표 번호도 〈표 1〉로 통일합니다.</li>
         <li>겹꺾쇠: 짝이 맞는 ≪ ≫, &lt;&lt; &gt;&gt;, ⟪ ⟫, ︽ ︾ → 《 》(U+300A·300B)</li>
+        <li>풀어 쓴 자모 <span class="code">U+1100–11FF</span> → 완성형. 보통 한글로 보이지만 초성·중성·종성이 따로 들어 있어 찾기에 걸리지 않습니다. 맥에서 온 글이나 일부 PDF에서 복사한 글에 섞입니다. 옛한글은 건드리지 않습니다.</li>
         <li>꺾쇠는 같은 문단 안에서 짝이 맞을 때만 고칩니다. p&lt;0.05 같은 수식, &lt;http://…&gt; 같은 주소, 짝 없는 &lt; &gt;는 건드리지 않습니다.</li>
       </ul></div>
       <div><h3>직접 확인</h3><ul>
@@ -204,7 +205,7 @@ footer a{color:inherit}
     </div>
   </details>
 
-  <footer>수정본은 원본을 덮어쓰지 않고 새 파일로 저장됩니다. 처음 몇 편은 수정본을 한글에서 열어 확인해 주세요.<br>v1.3 (2026-11-07) · 미술사연구회 출판부 · <a href="https://github.com/pudgala-appraiser/misulsayeongu">소스와 판정 기준</a></footer>
+  <footer>수정본은 원본을 덮어쓰지 않고 새 파일로 저장됩니다. 처음 몇 편은 수정본을 한글에서 열어 확인해 주세요.<br>v1.4 (2026-12-22) · 미술사연구회 출판부 · <a href="https://github.com/pudgala-appraiser/misulsayeongu">소스와 판정 기준</a></footer>
 </div>
 
 <script src="../lib/jszip.min.js"></script>
@@ -242,8 +243,10 @@ const KSX = (() => {               // KS X 1001 한자 4,888자 (EUC-KR 한자 �
 const inKsx = o => KSX.has(o);
 
 const CAT = {
-  1:'비표준 가운뎃점', 2:'강희부수 문자', 3:'한글 전용 문자', 4:'비표준 낫표', 5:'발음 부호', 6:'이미 깨진 문자', 7:'꺾쇠'
+  1:'비표준 가운뎃점', 2:'강희부수 문자', 3:'한글 전용 문자', 4:'비표준 낫표', 5:'발음 부호', 6:'이미 깨진 문자', 7:'꺾쇠', 8:'풀어 쓴 자모'
 };
+/* 요즘 한글을 자모로 풀어 쓴 것(맥에서 온 글, 일부 PDF에서 복사한 글). 옛 자모가 섞여 합쳐지지 않는 것은 옛한글로 남긴다 */
+const LOOSE = /(?:[\u1100-\u1112][\u1161-\u1175][\u11A8-\u11C2]?(?![\u1160-\u11FF]))+/g;
 const NAK = new Map([[0xFF62,'「'],[0xFF63,'」'],[0xFE41,'「'],[0xFE42,'」'],[0xFE43,'『'],[0xFE44,'』']]);   // 반각·세로쓰기용 낫표
 
 /* 꺾쇠(1)·겹꺾쇠(2): 같은 문단 안에서 짝이 맞으면 표준 문자로 (원고작성원칙 10-4항, 표 번호도 〈표 1〉) */
@@ -482,8 +485,15 @@ function scan(paras){
   paras.forEach((para, pi) => {
     const cps = codepoints(para.text), marks = bracketMarks(cps);
     const str = (a, b) => cps.slice(a, b).map(x => String.fromCodePoint(x.c)).join('');
+    const loose = new Map(Array.from(para.text.matchAll(LOOSE), x => [x.index, x[0]]));   // 이어진 풀어 쓴 자모는 한 건으로
     for (let k=0; k<cps.length; k++) {
-      const cp = cps[k], m = marks.get(k);
+      const cp = cps[k], m = marks.get(k), run = loose.get(cp.off);
+      if (run) {
+        const word = run.normalize('NFC'), n = run.length;
+        items.push({cat:8, loc:para.loc, c:cp.c, s:word, before:str(Math.max(0,k-12), k), after:str(k + n, Math.min(cps.length, k + n + 12)),
+          fix:`완성형으로: ${word}`, repl:word, raw:run, pi, off:cp.off, len:n});
+        k += n - 1; continue;
+      }
       if (m) {
         const last = cps[k + m.n - 1];
         items.push({cat:7, loc:para.loc, c:cp.c, s:str(k, k + m.n), before:str(Math.max(0,k-12), k), after:str(k + m.n, Math.min(cps.length, k + m.n + 12)),
@@ -558,7 +568,7 @@ function dispChar(o){
 }
 const mdCell = s => String(s).replace(/\|/g,'｜').replace(/\n/g,' ');
 const shown = x => x.s !== undefined ? x.s : dispChar(x.c).t;
-const codesOf = x => x.s !== undefined ? [...x.s].map(ch => hex(ch.codePointAt(0))).join(' ') : hex(x.c);
+const codesOf = x => x.raw ? [...x.raw].slice(0,3).map(ch => hex(ch.codePointAt(0))).join(' ') + (x.raw.length > 3 ? ' …' : '') : x.s !== undefined ? [...x.s].map(ch => hex(ch.codePointAt(0))).join(' ') : hex(x.c);
 const isBulk = x => x.cat === 7 && x.repl !== undefined;     // 짝이 맞는 꺾쇠는 종류별로 묶어 보인다
 function bulkRows(items){
   const m = new Map();
