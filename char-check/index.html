@@ -177,17 +177,18 @@ footer a{color:inherit}
     <div class="rules-body">
       <p>『미술사연구』 50호 최종 PDF를 전수 조사한 결과가 기준입니다. 업체 글꼴에 없는 글자 212종이 함초롬바탕·한컴돋움으로 대신 찍혔고, 한글 전용 겹낫표 114자, 반각 낫표 69자, 강희부수 문자 21자가 고쳐지지 않은 채 인쇄됐습니다. 꺾쇠도 &lt;&gt;와 〈〉가 섞인 채 실렸고(업체 글꼴에서는 같은 모양), 수학 기호 ≪≫는 부등호 모양으로 찍혔습니다.</p>
       <div><h3>자동 수정</h3><ul>
-        <li>비표준 가운뎃점 <span class="code">‧ U+2027 · ․ U+2024 · ㆍ U+318D · ∙ U+2219 · ⋅ U+22C5 · · U+0387 · ・ U+30FB · • U+2022(글자 사이)</span> → · (U+00B7). 옛한글 인용의 아래아는 건드리지 않습니다.</li>
+        <li>비표준 가운뎃점 <span class="code">‧ U+2027 · ․ U+2024 · ㆍ U+318D · ∙ U+2219 · ⋅ U+22C5 · · U+0387 · ・ U+30FB · • U+2022(글자 사이)</span> → · (U+00B7). 옛한글 인용의 아래아는 건드리지 않습니다(ㅎㆍㄴ처럼 낱자에 붙은 것은 직접 확인).</li>
         <li>강희부수 문자 <span class="code">U+2F00–2FDF</span> → 모양이 같은 한자. PDF·OCR 원문을 복사할 때 섞여 들어옵니다.</li>
         <li>한글 전용 겹낫표 <span class="code">U+F0854 · U+F0855</span> → 『 』</li>
         <li>반각 낫표 ｢ ｣, 세로쓰기용 낫표 ﹁ ﹂ ﹃ ﹄ → 「 」 『 』</li>
         <li>꺾쇠: 짝이 맞는 &lt; &gt;, ＜ ＞, 〈 〉(U+2329), ⟨ ⟩, ︿ ﹀ → 〈 〉(U+3008·3009). 표 번호도 〈표 1〉로 통일합니다.</li>
         <li>겹꺾쇠: 짝이 맞는 ≪ ≫, &lt;&lt; &gt;&gt;, ⟪ ⟫, ︽ ︾ → 《 》(U+300A·300B)</li>
         <li>풀어 쓴 자모 <span class="code">U+1100–11FF</span> → 완성형. 보통 한글로 보이지만 초성·중성·종성이 따로 들어 있어 찾기에 걸리지 않습니다. 맥에서 온 글이나 일부 PDF에서 복사한 글에 섞입니다. 옛한글은 건드리지 않습니다.</li>
-        <li>꺾쇠는 같은 문단 안에서 짝이 맞을 때만 고칩니다. p&lt;0.05 같은 수식, &lt;http://…&gt; 같은 주소, 짝 없는 &lt; &gt;는 건드리지 않습니다.</li>
+        <li>꺾쇠는 같은 문단 안에서 짝이 맞을 때만 고칩니다. p&lt;0.05나 x &lt; y 같은 수식, &lt;http://…&gt; 같은 주소, 짝 없는 &lt; &gt;는 건드리지 않습니다.</li>
       </ul></div>
       <div><h3>직접 확인</h3><ul>
         <li>일본어 문맥의 ・: 일문 원어 서지면 그대로 둡니다.</li>
+        <li>낱자(ㅎ, ㅏ 등)에 붙은 ㆍ: 옛한글의 아래아면 그대로 두고, 나열이면 ·로 고칩니다.</li>
         <li>로마자 단어 안의 점: 발음 부호를 대신 쓴 것인지 봅니다. 예: Asan·ga → Asaṅga</li>
         <li>« »: 서양어 원문 인용이 아니면 《 》로 고칩니다. 짝이 없는 ＜ ≪ 등도 여기에 나옵니다.</li>
         <li>조합형 발음 부호, 정체를 알 수 없는 한글 전용 문자, 이미 깨진 문자</li>
@@ -205,7 +206,7 @@ footer a{color:inherit}
     </div>
   </details>
 
-  <footer>수정본은 원본을 덮어쓰지 않고 새 파일로 저장됩니다. 처음 몇 편은 수정본을 한글에서 열어 확인해 주세요.<br>v1.4 (2026-12-22) · 미술사연구회 출판부 · <a href="https://github.com/pudgala-appraiser/misulsayeongu">소스와 판정 기준</a></footer>
+  <footer>수정본은 원본을 덮어쓰지 않고 새 파일로 저장됩니다. 처음 몇 편은 수정본을 한글에서 열어 확인해 주세요.<br>v1.5 (2026-12-26) · 미술사연구회 출판부 · <a href="https://github.com/pudgala-appraiser/misulsayeongu">소스와 판정 기준</a></footer>
 </div>
 
 <script src="../lib/jszip.min.js"></script>
@@ -223,6 +224,7 @@ const HY_PUA = [[0xE0BC,0xEFFF],[0xF100,0xF66E],[0xF784,0xF800],[0xF806,0xF864],
 const isHyPua = o => HY_PUA.some(([a,b]) => o>=a && o<=b);
 const isJamo = o => (o>=0x1100&&o<=0x11FF)||(o>=0xA960&&o<=0xA97F)||(o>=0xD7B0&&o<=0xD7FF);
 const isOldHangul = o => isHyPua(o) || isJamo(o);
+const isCompatJamo = o => o>=0x3131 && o<=0x318E && o!==0x318D;   // 낱자(ㅎ, ㅏ). 아래아 자신은 뺀다
 const isKana = o => o>=0x3040 && o<=0x30FF;
 const isAsciiAlpha = o => (o>=65&&o<=90)||(o>=97&&o<=122);
 const isAsciiLower = o => o>=97&&o<=122;
@@ -282,7 +284,7 @@ function bracketMarks(cps){
     let b = -1;
     for (let c=a+1; c<toks.length; c++) {
       const q = toks[c];
-      if (q.k - t.k > BR_MAX + 2 || (q.kind==='o' && q.cls===t.cls)) break;
+      if (q.k - (t.k + t.n) > BR_MAX || (q.kind==='o' && q.cls===t.cls)) break;
       if (q.kind==='c' && q.cls===t.cls) { b = c; break; }
     }
     let ok = false, ct = null;
@@ -290,7 +292,9 @@ function bracketMarks(cps){
       ct = toks[b];
       const inner = str(t.k + t.n, ct.k);
       const prev = t.k > 0 ? cps[t.k-1].c : 0, nxt = ct.k + ct.n < cps.length ? cps[ct.k + ct.n].c : 0;
-      ok = inner.length > 0 && /\p{L}/u.test(inner) && !inner.includes('=')
+      const left = str(0, t.k).trimEnd().slice(-1), right = inner.trimStart().slice(0, 1);
+      const compare = /^\s/u.test(inner) && [left, right].every(ch => ch && isAsciiAlnum(ch.codePointAt(0)));   // x < y 이고 z > w
+      ok = inner.length > 0 && !compare && /\p{L}/u.test(inner) && !inner.includes('=')
         && !['://','@','www.'].some(x => inner.includes(x))
         && !isAsciiAlnum(prev)                       // p<0.05
         && !isAsciiAlpha(nxt)                        // a>b (뒤의 숫자는 각주 번호일 수 있어 허용)
@@ -315,6 +319,7 @@ function judge(cps, k){
     return {cat:5, fix:'로마자 단어 안의 점 — 발음 부호 대용인지 확인 (예: Asan·ga → Asaṅga)'};
   if (DOTS.has(o)) {
     if (o===0x318D && (isOldHangul(prev) || isOldHangul(nxt))) return null;
+    if (o===0x318D && (isCompatJamo(prev) || isCompatJamo(nxt))) return {cat:1, fix:'· (U+00B7) — 낱자로 적은 옛한글의 아래아면 그대로 둠'};
     if ((o===0x30FB||o===0xFF65) && (isKana(prev)||isKana(nxt)||(prev>=0x4E00&&prev<=0x9FFF)))
       return {cat:1, fix:'· (U+00B7) — 일문 원어 서지면 그대로 둠'};
     return {cat:1, fix:'· (U+00B7)', repl:'·'};
