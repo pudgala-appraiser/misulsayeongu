@@ -1,0 +1,11 @@
+{
+  "name": "misulsayeongu-tests",
+  "private": true,
+  "description": "원고 문자 검사 회귀 시험",
+  "scripts": {
+    "test": "node --test char-check.test.cjs",
+    "fixtures": "node make-fixtures.cjs"
+  },
+  "engines": { "node": ">=22" },
+  "devDependencies": { "playwright": "1.63.0" }
+}
