@@ -40,6 +40,8 @@
 
 - 판정 규칙은 Claude 스킬 `manuscript-char-check`와 똑같이 유지합니다. **규칙을 바꾸면 이 저장소와 스킬을 함께 고칩니다.**
 - 수정할 때는 `char-check/index.html`의 판 번호(바닥글)를 올립니다.
+- 고친 뒤에는 `cd tests && npm ci && npx playwright install chromium && npm test`로 회귀 시험을 돌립니다(Node 22 이상). 풀 리퀘스트를 올리면 GitHub Actions가 같은 시험을 자동으로 돌립니다.
+- 시험 파일(`tests/fixtures/`)은 지어낸 문장으로만 만듭니다. 바꿀 때는 `tests/make-fixtures.cjs`를 고치고 `npm run fixtures`를 실행합니다.
 
 ## 사용한 라이브러리
 
